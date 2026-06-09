@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anonymous Thoughts</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💭</text></svg>" />
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --surface: #18181c;
+      --surface-2: #22222a;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.15);
+      --text: #f0f0f2;
+      --text-muted: #8a8a9a;
+      --text-faint: #4a4a5a;
+      --accent: #9b8cff;
+      --accent-dim: rgba(155,140,255,0.12);
+      --accent-border: rgba(155,140,255,0.35);
+      --heart: #e06c8a;
+      --heart-dim: rgba(224,108,138,0.12);
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 3rem 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .tagline {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .count-badge {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      border-radius: 99px;
+      padding: 3px 12px;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* ── Compose box ── */
+    .compose {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+      transition: border-color 0.2s;
+    }
+
+    .compose:focus-within {
+      border-color: var(--accent-border);
+    }
+
+    .compose textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 80px;
+    }
+
+    .compose textarea::placeholder {
+      color: var(--text-faint);
+    }
+
+    .compose-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .char-count {
+      font-size: 12px;
+      color: var(--text-faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .char-count.warn { color: #e09060; }
+    .char-count.over { color: #e06060; }
+
+    .post-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .post-btn:hover:not(:disabled) { opacity: 0.88; }
+    .post-btn:active:not(:disabled) { transform: scale(0.97); }
+    .post-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ── Feed header ── */
+    .feed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .feed-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-faint);
+      font-weight: 600;
+    }
+
+    /* ── Thought card ── */
+    .thought-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 10px;
+      animation: slideIn 0.25s ease;
+      transition: border-color 0.2s;
+    }
+
+    .thought-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .thought-text {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.7;
+      word-break: break-word;
+    }
+
+    .thought-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .anon-badge {
+      font-size: 11px;
+      color: var(--text-faint);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 2px 10px;
+    }
+
+    .dot { color: var(--text-faint); font-size: 10px; }
+
+    .thought-time {
+      font-size: 11px;
+      color: var(--text-faint);
+    }
+
+    .like-btn {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .like-btn:hover {
+      border-color: var(--heart);
+      color: var(--heart);
+      background: var(--heart-dim);
+    }
+
+    .like-btn.liked {
+      border-color: var(--heart);
+      color: var(--heart);
+      background: var(--heart-dim);
+    }
+
+    .heart-icon {
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    /* ── States ── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 0;
+      color: var(--text-faint);
+      font-size: 14px;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .loading-state {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .skeleton {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .skeleton-line {
+      height: 13px;
+      background: var(--surface-2);
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .skeleton-line.short { width: 40%; }
+    .skeleton-line.medium { width: 70%; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .error-banner {
+      background: rgba(224, 96, 96, 0.1);
+      border: 1px solid rgba(224, 96, 96, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #e09090;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Config notice ── */
+    .config-notice {
+      background: rgba(155, 140, 255, 0.08);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .config-notice code {
+      font-family: monospace;
+      background: rgba(255,255,255,0.07);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    @media (max-width: 480px) {
+      header { padding: 2rem 1rem 1.5rem; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">💭</div>
+      <h1>Anonymous Thoughts</h1>
+    </div>
+    <p class="tagline">Share what's on your mind. No account needed.</p>
+    <span class="count-badge" id="countBadge">loading…</span>
+  </header>
+
+  <main>
+    <div class="config-notice" id="configNotice">
+      ⚙️ Set your PocketBase URL: open <code>config.js</code> and update <code>POCKETBASE_URL</code>.
+    </div>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <div class="compose">
+      <textarea
+        id="thoughtInput"
+        placeholder="What's on your mind?"
+        maxlength="300"
+        rows="3"
+      ></textarea>
+      <div class="compose-footer">
+        <span class="char-count" id="charCount">300</span>
+        <button class="post-btn" id="postBtn" disabled>Post anonymously</button>
+      </div>
+    </div>
+
+    <div class="feed-header">
+      <span class="feed-label">Recent thoughts</span>
+    </div>
+
+    <div id="feed"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
